@@ -88,8 +88,8 @@ compactlab revert                     # 撤销最近一次 apply
 | **引擎接口** | `compactlab engine`：在 stdout 输出带版本号的 JSON，给应用和脚本用，不开端口。 | [ENGINE_API.md](docs/ENGINE_API.md) |
 
 <p align="center">
-  <img src="docs/assets/app-panel.zh-CN.png" alt="compactlab 菜单栏面板：一项建议修改、活跃会话和每个模型、角色的阈值（合成演示数据）" width="380">
-  <img src="docs/assets/app-review.zh-CN.png" alt="compactlab 审阅窗口：opus-5.5 从默认改到 500k、每天省多少、依据的数据和要写入的设置，带应用按钮（合成演示数据）" width="440">
+  <img src="docs/assets/app-panel.zh-CN.png" alt="compactlab 菜单栏面板：一项建议修改、与默认阈值相比省下的钱和累计曲线、每天的压缩次数与默认阈值下的对比（合成演示数据）" width="380">
+  <img src="docs/assets/app-review.zh-CN.png" alt="compactlab 审阅窗口：opus-5.5 从 850k 改到 500k、每天省多少、依据的数据和要写入的设置，带应用按钮（合成演示数据）" width="440">
 </p>
 
 菜单栏应用（macOS 14+）已签名并通过公证。用 Homebrew 安装时会一起装上这个命令行工具：

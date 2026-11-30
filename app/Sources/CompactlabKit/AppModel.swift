@@ -60,9 +60,12 @@ public final class AppModel {
             if oldValue != showProjects { restartWatch() }
         }
     }
-    public var showPercent: Bool {
-        didSet { defaults.set(showPercent, forKey: Keys.showPercent) }
+    /// What the menu bar shows beside the gauge.
+    public var menuBarText: MenuBarText {
+        didSet { defaults.set(menuBarText.rawValue, forKey: Keys.menuBarText) }
     }
+    /// The last calibration's savings against the defaults, for the panel and the menu bar.
+    public var savings: Savings? { result.flatMap(Panel.savings) }
     /// The profile the threshold table shows; empty: the one the result was selected with.
     public var displayProfile: String {
         didSet {
@@ -146,7 +149,9 @@ public final class AppModel {
         self.baseEnvironment = environment
         enginePath = defaults.string(forKey: Keys.enginePath) ?? ""
         showProjects = defaults.object(forKey: Keys.showProjects) as? Bool ?? true
-        showPercent = defaults.bool(forKey: Keys.showPercent)
+        // before 0.2.1 a switch: the percentage or nothing
+        menuBarText = MenuBarText(rawValue: defaults.string(forKey: Keys.menuBarText) ?? "")
+            ?? (defaults.bool(forKey: Keys.showPercent) ? .percent : .none)
         displayProfile = defaults.string(forKey: Keys.displayProfile) ?? ""
         notifySuggestions = defaults.object(forKey: Keys.notifySuggestions) as? Bool ?? true
         notifyChanges = defaults.object(forKey: Keys.notifyChanges) as? Bool ?? true
@@ -685,6 +690,7 @@ public final class AppModel {
         static let enginePath = "enginePath"
         static let showProjects = "showProjectNames"
         static let showPercent = "showPercentInMenuBar"
+        static let menuBarText = "menuBarText"
         static let displayProfile = "displayProfile"
         static let notifySuggestions = "notifySuggestions"
         static let notifyChanges = "notifyChanges"

@@ -264,6 +264,7 @@ DMG、Homebrew cask、Sparkle、中英本地化、无障碍检查；可选 Widge
 版本号已升到 0.2.0（引擎和应用同一版本号）；`app/scripts/release_check.sh` 检查装好的一对引擎和应用：引擎版本对得上、能改设置，经应用走一遍「审阅 → 应用 → 撤销」后设置文件逐字节复原，打包的应用打开后设置可写。发版顺序见 app/README.md「Releasing」：先 tag 和 release，再更新 tap 的 formula，用干净的 Homebrew 安装跑检查，最后才提交 cask，免得应用先于能改设置的引擎到用户手里。
 0.2.0 已于 2026-11-26 发布，tap 的 formula 已更新到 0.2.0；`Release check` workflow 在全新的 runner 上从 tap 装引擎，配上同一 tag 打包的应用，「审阅 → 应用 → 撤销」通过。
 签名和公证（2026-11-27）：v0.2.0 release 里已经有公证过的磁盘映像和 cask，cask 也提交到了 tap（`brew install --cask LemonCANDY42/tap/compactlab-app`），tap 的 CI 会安装它并检查 Gatekeeper。还差：用一周验收 Phase 1。
+面板改版（2026-12-01）：面板开头显示「与默认阈值相比」最近 7 天或 30 天省了多少（按 list price 的金额和分钟，来自回放），一条累计曲线和每天的柱子；下面是日志里每天的到阈值压缩和空闲压缩，虚线是默认阈值下的次数。活跃会话和阈值表折叠成一行，点开再看；底部改成图标按钮。菜单栏图标旁可以选择不显示、显示最满会话的百分比，或显示每天省下的钱。引擎的 `result` 为此给每组加了 `current_vs_default` 和按天的 `daily`（契约第 1 版，只增字段）。
 
 ## 6. 其他优化建议（不做应用也值得做）
 

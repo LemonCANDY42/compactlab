@@ -19,7 +19,8 @@ mkdir -p "$home"
 "$engine" demo --out "$scratch/demo" --no-open >/dev/null
 cp -R "$scratch/demo/claude" "$home/.claude"
 cp -R "$scratch/demo/codex" "$home/.codex"
-printf '{\n  "theme": "dark"\n}\n' > "$home/.claude/settings.json"  # no threshold set: something to suggest
+# one model set below its default (savings to show), the others unset (something to suggest)
+printf '{\n  "modelSettings": {\n    "claude-opus-5-5": { "autoCompactWindow": 850000 }\n  }\n}\n' > "$home/.claude/settings.json"
 HOME="$home" "$engine" engine calibrate --since-days 0 --offline-pricing --reason screenshots >/dev/null 2>&1
 
 for lang in en zh-Hans; do

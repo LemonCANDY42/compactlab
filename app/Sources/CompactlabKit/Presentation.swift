@@ -68,7 +68,14 @@ public enum Format {
         (x < 0 ? "−" : "+") + "$" + String(format: "%.2f", abs(x))
     }
 
-    static func trimmed(_ x: Double, digits: Int) -> String {
+    /// 1297.4 → "$1,297", 4.25 → "$4.3", −12 → "−$12"; `whole` drops the cents under $10 too.
+    public static func dollars(_ x: Double, whole: Bool = false) -> String {
+        let a = abs(x)
+        let digits = whole || a >= 10 ? 0 : 1
+        return (x < 0 ? "−$" : "$") + a.formatted(.number.precision(.fractionLength(digits)))
+    }
+
+    public static func trimmed(_ x: Double, digits: Int) -> String {
         var s = String(format: "%.\(digits)f", x)
         while s.contains("."), s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
@@ -108,6 +115,15 @@ public struct SessionRow: Identifiable, Sendable, Equatable {
         guard case .cold = cache else { return nil }
         return ctx
     }
+}
+
+/// What the menu bar shows beside the gauge.
+public enum MenuBarText: String, CaseIterable, Sendable {
+    case none
+    /// The fullest recently active session's share of its threshold.
+    case percent
+    /// What your settings save per day against the defaults.
+    case savings
 }
 
 /// What the menu bar icon shows.

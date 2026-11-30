@@ -32,7 +32,11 @@ private struct GeneralSettings: View {
             if let loginError {
                 Text(loginError).font(.caption).foregroundStyle(.orange)
             }
-            Toggle("Show the fullest session's percentage in the menu bar", isOn: $model.showPercent)
+            Picker("Beside the menu bar icon", selection: $model.menuBarText) {
+                Text("Nothing").tag(MenuBarText.none)
+                Text("The fullest session's percentage").tag(MenuBarText.percent)
+                Text("Savings per day against the defaults").tag(MenuBarText.savings)
+            }
             Toggle("Show project names", isOn: $model.showProjects)
             Text("Project names (the last part of each session's folder) are shown only in this panel and never written to a file.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

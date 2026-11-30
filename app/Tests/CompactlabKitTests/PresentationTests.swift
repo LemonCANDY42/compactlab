@@ -174,8 +174,9 @@ struct LocatorTests {
         let forced = try tmp.script("forced", "exit 0")
         let all = env.merging(["COMPACTLAB_ENGINE": forced.path]) { $1 }
         #expect(EngineLocator(customPath: custom.path, environment: all, home: tmp.url.path).locate() == forced)
-        // a directory or a missing file is skipped
-        #expect(EngineLocator(customPath: tmp.url.path, environment: [:], home: "/nonexistent").locate() == nil)
+        // a directory or a missing file is skipped (whatever Homebrew or /usr/local holds on this machine may still be found)
+        let skipped = EngineLocator(customPath: tmp.url.path, environment: [:], home: "/nonexistent").locate()
+        #expect(skipped == nil || ["/opt/homebrew/bin/compactlab", "/usr/local/bin/compactlab"].contains(skipped?.path))
         #expect(loc.engineEnvironment["PATH"]?.hasPrefix(bin.path + ":" + local.path) == true)
     }
 }

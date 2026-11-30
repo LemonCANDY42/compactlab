@@ -6,6 +6,9 @@ import SwiftUI
 struct PanelView: View {
     @Bindable var model: AppModel
     @State private var showAllSessions = false
+    @AppStorage("panelSessionsExpanded") private var sessionsExpanded = false
+    @AppStorage("panelThresholdsExpanded") private var thresholdsExpanded = false
+    @AppStorage("panelSavingsSpan") private var savingsSpan = 30
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
 
@@ -20,6 +23,10 @@ struct PanelView: View {
                     banners
                     if model.status.isUsable {
                         suggestionRow
+                        if let s = model.result.flatMap(Panel.savings) {
+                            SavingsView(savings: s, span: $savingsSpan)
+                            Divider()
+                        }
                         sessionsSection
                         thresholdsSection
                         changesSection
@@ -27,7 +34,7 @@ struct PanelView: View {
                 }
                 .padding(12)
             }
-            .frame(maxHeight: 520)
+            .frame(maxHeight: 600)
             Divider()
             footer
         }
@@ -63,10 +70,6 @@ struct PanelView: View {
         if model.isCalibrating {
             ProgressView().controlSize(.small)
             Button("Cancel") { model.cancelCalibration() }.buttonStyle(.link)
-        } else if let at = model.result?.calibration?.at ?? model.hello?.service.lastCalibrated {
-            Text(Format.ago(at, now: model.now))
-                .font(.caption).foregroundStyle(.secondary)
-                .help("Last calibration")
         }
     }
 
@@ -119,11 +122,30 @@ struct PanelView: View {
 
     // MARK: Sessions
 
+    /// One line while folded: how many sessions and the fullest one; unfolded, the rows.
     private var sessionsSection: some View {
         let rows = model.sessionRows
         let shown = showAllSessions ? rows : Array(rows.prefix(Self.firstSessions))
         return VStack(alignment: .leading, spacing: 10) {
-            SectionTitle(L("Active sessions"), trailing: model.sessions.map { L("last \(String(Int($0.activeS / 3600))) h") })
+            FoldTitle(title: sessionsSummary(rows), expanded: $sessionsExpanded)
+            if sessionsExpanded {
+                sessionList(rows, shown)
+            }
+        }
+    }
+
+    private func sessionsSummary(_ rows: [SessionRow]) -> String {
+        guard model.sessions != nil, !rows.isEmpty else { return L("Active sessions") }
+        let count = rows.count == 1 ? L("1 active session") : L("\(String(rows.count)) active sessions")
+        guard let top = rows.filter({ $0.fraction != nil }).max(by: { ($0.fraction ?? 0) < ($1.fraction ?? 0) }),
+              let f = top.fraction
+        else { return count }
+        let percent = "\(Int((f * 100).rounded()))%"
+        return L("\(count) · fullest \(top.title) \(percent)")
+    }
+
+    @ViewBuilder private func sessionList(_ rows: [SessionRow], _ shown: [SessionRow]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             if model.sessions == nil {
                 Text(model.watchStatus == .off ? L("Not watching.") : L("Reading…")).foregroundStyle(.secondary)
             } else if rows.isEmpty {
@@ -151,8 +173,10 @@ struct PanelView: View {
 
     @ViewBuilder private var thresholdsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionTitle(L("Thresholds"), trailing: model.result?.demo == true ? L("demo data") : nil)
-            if let r = model.result {
+            FoldTitle(title: L("Thresholds"), trailing: model.result?.demo == true ? L("demo data") : nil, expanded: $thresholdsExpanded)
+            if !thresholdsExpanded {
+                EmptyView()
+            } else if let r = model.result {
                 let rows = Panel.thresholdRows(r)
                 if rows.isEmpty {
                     Text("No model has enough sessions yet.").foregroundStyle(.secondary)
@@ -220,26 +244,27 @@ struct PanelView: View {
     // MARK: Footer
 
     private var footer: some View {
-        HStack(spacing: 14) {
-            Button(L("Open report")) {
+        HStack(spacing: 2) {
+            if let at = model.result?.calibration?.at ?? model.hello?.service.lastCalibrated {
+                Text(L("Calibrated \(Format.ago(at, now: model.now))")).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            FooterButton(symbol: "arrow.clockwise", label: L("Recalibrate")) { model.recalibrate() }
+                .disabled(!model.status.canWrite || model.isCalibrating)
+            FooterButton(symbol: "chart.bar.doc.horizontal", label: L("Open report")) {
                 Task {
                     if let url = await model.renderReport() { NSWorkspace.shared.open(url) }
                 }
             }
             .disabled(model.result == nil)
-            Button(L("Recalibrate")) { model.recalibrate() }
-                .disabled(!model.status.canWrite || model.isCalibrating)
-            Spacer()
-            Button(L("Settings…")) {
+            FooterButton(symbol: "gearshape", label: L("Settings…")) {
                 NSApp.activate(ignoringOtherApps: true)
                 openSettings()
             }
-            Button(L("Quit")) { NSApp.terminate(nil) }
+            FooterButton(symbol: "power", label: L("Quit")) { NSApp.terminate(nil) }
         }
-        .buttonStyle(.link)
-        .font(.callout)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
     }
 }
 
@@ -310,6 +335,48 @@ struct SectionTitle: View {
             Spacer()
             if let trailing { Text(trailing).font(.caption).foregroundStyle(.secondary) }
         }
+    }
+}
+
+/// A section title that folds the section away; the title says enough on its own while folded.
+struct FoldTitle: View {
+    let title: String
+    var trailing: String?
+    @Binding var expanded: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    .rotationEffect(.degrees(expanded ? 90 : 0))
+                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer()
+                if let trailing { Text(trailing).font(.caption).foregroundStyle(.secondary) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(expanded ? L("expanded") : L("collapsed"))
+    }
+}
+
+/// An icon button for the panel's footer, with its name as tooltip and for VoiceOver.
+struct FooterButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 14)).frame(width: 26, height: 22)
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+        .help(label)
+        .accessibilityLabel(label)
     }
 }
 
