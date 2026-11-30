@@ -32,6 +32,20 @@ def _impact(c: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
+def _day(d: dict[str, Any]) -> dict[str, Any]:
+    """One local date: the setting in force against the default in the replay (negative = cheaper / faster), the
+    compactions it and the default would make there, and the threshold and idle compactions the logs show."""
+    return {
+        "date": d["date"],
+        "usd": round(d["d_cost"], 4),
+        "min": round(d["d_time_s"] / 60, 3),
+        "compactions": round(d["compactions"], 2),
+        "ref_compactions": round(d["ref_compactions"], 2),
+        "observed": int(d["observed"]),
+        "observed_idle": int(d["observed_idle"]),
+    }
+
+
 def _pct(c: dict[str, Any] | None, delta: str, key: str = "d_cost_pct") -> float | None:
     c = c or {}
     if key not in c:
@@ -57,6 +71,9 @@ def summarize(result: dict[str, Any]) -> dict[str, Any]:
                 "days": g["days"],
                 "active_days": g.get("active_days"),
                 "no_action_needed": g["no_action_needed"],
+                # the setting in force against the harness default; None while the default is in force
+                "current_vs_default": _impact(g.get("current_vs_default")),
+                "daily": [_day(d) for d in g.get("daily") or []],
                 "profiles": {
                     n: {
                         "threshold": g["profiles"][n]["threshold"],

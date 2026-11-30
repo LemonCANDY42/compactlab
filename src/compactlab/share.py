@@ -122,7 +122,9 @@ def _group(g: dict[str, Any], public_models: set[str]) -> dict[str, Any]:
         "no_action_needed": bool(g["no_action_needed"]),
         # replay of the historical behaviour over what the logs priced at list price: how far to trust the replay
         "replay_over_logged": _sig(hist["cost"] / g["actual_cost"]) if hist and g.get("actual_cost") else None,
-        "current_vs_default": _metrics(compare(cur, default, days or 1.0, active)) if cur else None,
+        "current_vs_default": _metrics(g.get("current_vs_default") or compare(cur, default, days or 1.0, active))
+        if cur
+        else None,
         "profiles": profiles,
     }
 
