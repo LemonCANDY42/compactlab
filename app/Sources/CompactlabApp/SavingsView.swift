@@ -93,11 +93,17 @@ struct SavingsView: View {
                     AxisGridLine()
                     AxisValueLabel { if let x = v.as(Double.self) { Text(Self.money(x, whole: true)).font(.caption2) } }
                 }
+                // the daily bars have their own scale: label it in that day's dollars on the right
+                AxisMarks(position: .trailing, values: [maxDay / 2 * scale, maxDay * scale]) { v in
+                    AxisValueLabel {
+                        if let x = v.as(Double.self) { Text(Self.money(x / scale, whole: maxDay >= 10)).font(.caption2) }
+                    }
+                }
             }
             .chartXAxis { dateAxis }
             .frame(height: 110)
             .accessibilityLabel(L("Money saved against the defaults, day by day and in all"))
-            Legend(items: [(Self.saved, L("in all")), (Self.savedLight, L("that day"))])
+            Legend(items: [(Self.saved, L("in all, left axis")), (Self.savedLight, L("that day, right axis"))])
         }
     }
 

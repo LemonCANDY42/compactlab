@@ -68,8 +68,9 @@ def test_daily_series_adds_up_to_the_setting_in_force(tmp_path, claude_root, cod
         cur, ref = g.get("current") or g["default"], g["default"]
         # the replayed difference is spread over dates, never lost or invented
         assert sum(d["usd"] for d in days) == pytest.approx(cur["combined_cost"] - ref["combined_cost"], abs=1e-3)
-        assert sum(d["compactions"] for d in days) == pytest.approx(cur["compactions"], abs=0.05)
-        assert sum(d["ref_compactions"] for d in days) == pytest.approx(ref["compactions"], abs=0.05)
+        auto = {k: p["compactions"] - p["manual_compactions"] for k, p in (("cur", cur), ("ref", ref))}
+        assert sum(d["compactions"] for d in days) == pytest.approx(auto["cur"], abs=0.05)
+        assert sum(d["ref_compactions"] for d in days) == pytest.approx(auto["ref"], abs=0.05)
         if g.get("current"):
             im = g["current_vs_default"]["impact"]
             assert lg["current_vs_default"]["usd_per_day"] == im["usd"]["per_day"]

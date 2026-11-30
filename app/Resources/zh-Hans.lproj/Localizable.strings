@@ -222,8 +222,8 @@
 "%@/day, %@ min/day · replayed from your logs at list price" = "折合每天 %@、%@ 分钟 · 按 list price 回放你的日志估算";
 "%@: %@, %@ in all" = "%@：当天 %@，累计 %@";
 "Money saved against the defaults, day by day and in all" = "与默认阈值相比省下的钱，按天和累计";
-"in all" = "累计";
-"that day" = "当天";
+"in all, left axis" = "累计（左轴）";
+"that day, right axis" = "当天（右轴）";
 "Compactions" = "压缩次数";
 "%@ days, %@ compactions · about %@ with the defaults" = "%@ 天压缩 %@ 次 · 默认阈值下约 %@ 次";
 "threshold compactions" = "到阈值压缩";

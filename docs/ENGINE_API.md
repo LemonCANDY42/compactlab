@@ -127,7 +127,8 @@ others as they were; a harness whose logs could not be read keeps its rows. Kept
   date with turns: `usd` and `min`, that difference on that date (negative means cheaper or faster; a session's share
   is spread over its dates by turns, so over the sessions with timestamps the entries add up to
   `current_vs_default`'s totals; zero while the default is in force), `compactions` and `ref_compactions`, the
-  compactions the replay makes there with the setting in force and with the default (threshold and idle together),
+  automatic compactions the replay makes there with the setting in force and with the default (threshold and idle
+  together; a hand-typed `/compact` counts on neither side),
   and `observed` and `observed_idle`, the threshold and idle compactions the logs show on that date.
 - `idle_compaction`: the verdict on Claude Code's idle compaction; `null` when no group has the idle gaps it acts
   on.

@@ -360,8 +360,9 @@ def daily(ss: list[Session], ref: list[Run], cur: list[Run] | None) -> list[dict
             w, o = k / n, out[d]
             o["d_cost"] += w * ((c.cost + c.penalty) - (r.cost + r.penalty))
             o["d_time_s"] += w * (c.time_s - r.time_s)
-            o["compactions"] += w * c.compactions
-            o["ref_compactions"] += w * r.compactions
+            # automatic only, like `observed`: a hand-typed /compact the replay keeps is not the setting's doing
+            o["compactions"] += w * (c.compactions - c.manual_compactions)
+            o["ref_compactions"] += w * (r.compactions - r.manual_compactions)
         for x in s.compactions:
             ts = x.ts or (s.turns[x.turn_index].ts if x.turn_index < len(s.turns) else None)
             if ts and (x.idle or is_threshold(x)):
