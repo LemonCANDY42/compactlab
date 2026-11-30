@@ -21,7 +21,12 @@ enum RenderPanel {
         model.scheduling = false
         await model.start()
         let end = Date().addingTimeInterval(wait)
-        while Date() < end, model.status.isUsable, model.sessions == nil || (model.result == nil && model.resultError == nil) {
+        // sessions, the result, and (when settings can change) the plan the engine works out after it
+        func waiting() -> Bool {
+            if model.sessions == nil || (model.result == nil && model.resultError == nil) { return true }
+            return model.result != nil && model.canChangeSettings && model.plan == nil && model.planError == nil
+        }
+        while Date() < end, model.status.isUsable, waiting() {
             try? await Task.sleep(for: .milliseconds(100))
         }
         if let review = value(after: "--render-review") {
