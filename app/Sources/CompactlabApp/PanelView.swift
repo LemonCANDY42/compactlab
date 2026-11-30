@@ -23,7 +23,7 @@ struct PanelView: View {
                     banners
                     if model.status.isUsable {
                         suggestionRow
-                        if let s = model.result.flatMap(Panel.savings) {
+                        if let s = model.savings {
                             SavingsView(savings: s, span: $savingsSpan)
                             Divider()
                         }

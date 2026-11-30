@@ -33,14 +33,15 @@ extension Panel {
     public static let savingsSpans = [7, 30]
 
     /// Sums every group's difference against its default, and spreads the daily series over a continuous run of
-    /// dates. Nil from an engine that keeps no daily series (before 0.2.1) or the result has no group.
-    public static func savings(_ r: ResultSummary) -> Savings? {
-        let groups = r.groups.filter { $0.daily != nil }
-        guard !groups.isEmpty else { return nil }
+    /// dates. Nil when any group lacks the daily series (a result stored by an engine before 0.2.1, until the next
+    /// calibration), so a partial sum never passes for the whole, or when the result has no group.
+    public static func savings(_ r: ResultSummary, calendar: Calendar = .current) -> Savings? {
+        guard !r.groups.isEmpty, r.groups.allSatisfy({ $0.daily != nil }) else { return nil }
+        let parse = dayFormatter(calendar)
         var byDate: [String: Savings.Day] = [:]
-        for g in groups {
+        for g in r.groups {
             for d in g.daily ?? [] {
-                guard let date = dayFormatter.date(from: d.date) else { continue }
+                guard let date = parse.date(from: d.date).map(calendar.startOfDay) else { continue }
                 var x = byDate[d.date] ?? .init(date: date, usd: 0, minutes: 0, observed: 0, observedIdle: 0, refCompactions: 0)
                 x.usd -= d.usd
                 x.minutes -= d.min
@@ -50,18 +51,18 @@ extension Panel {
                 byDate[d.date] = x
             }
         }
-        let sorted = byDate.values.sorted { $0.date < $1.date }
         var days: [Savings.Day] = []
-        if let first = sorted.first?.date, let last = sorted.last?.date {
-            var at = first
-            while at <= last {
-                let key = dayFormatter.string(from: at)
+        if let first = byDate.keys.min(), let last = byDate.keys.max(), var at = byDate[first]?.date {
+            // step by calendar day from each day's start: where daylight saving begins at midnight a day starts at
+            // 01:00, and adding 24 hours would drift past the last date
+            while true {
+                let key = parse.string(from: at)
                 days.append(byDate[key] ?? .init(date: at, usd: 0, minutes: 0, observed: 0, observedIdle: 0, refCompactions: 0))
-                guard let next = Calendar.current.date(byAdding: .day, value: 1, to: at) else { break }
-                at = next
+                guard key < last, let next = calendar.date(byAdding: .day, value: 1, to: at) else { break }
+                at = calendar.startOfDay(for: next)
             }
         }
-        let cvd = groups.compactMap(\.currentVsDefault)
+        let cvd = r.groups.compactMap(\.currentVsDefault)
         return Savings(
             usdPerDay: -cvd.compactMap(\.usdPerDay).reduce(0, +),
             minutesPerDay: -cvd.compactMap(\.minPerDay).reduce(0, +),
@@ -69,14 +70,14 @@ extension Panel {
             days: days)
     }
 
-    static let dayFormatter: DateFormatter = {
+    static func dayFormatter(_ calendar: Calendar) -> DateFormatter {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
         f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = .current
+        f.timeZone = calendar.timeZone
         f.dateFormat = "yyyy-MM-dd"
         return f
-    }()
+    }
 }
 
 extension Panel {

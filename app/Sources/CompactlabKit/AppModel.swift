@@ -65,7 +65,7 @@ public final class AppModel {
         didSet { defaults.set(menuBarText.rawValue, forKey: Keys.menuBarText) }
     }
     /// The last calibration's savings against the defaults, for the panel and the menu bar.
-    public var savings: Savings? { result.flatMap(Panel.savings) }
+    public var savings: Savings? { result.flatMap { Panel.savings($0) } }
     /// The profile the threshold table shows; empty: the one the result was selected with.
     public var displayProfile: String {
         didSet {

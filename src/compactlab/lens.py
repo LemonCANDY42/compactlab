@@ -73,7 +73,7 @@ def summarize(result: dict[str, Any]) -> dict[str, Any]:
                 "no_action_needed": g["no_action_needed"],
                 # the setting in force against the harness default; None while the default is in force
                 "current_vs_default": _impact(g.get("current_vs_default")),
-                "daily": [_day(d) for d in g.get("daily") or []],
+                "daily": [_day(d) for d in g["daily"]] if "daily" in g else None,  # None: stored before 0.2.1
                 "profiles": {
                     n: {
                         "threshold": g["profiles"][n]["threshold"],

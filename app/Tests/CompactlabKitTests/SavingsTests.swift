@@ -66,3 +66,26 @@ struct SavingsTests {
         #expect(Format.dollars(0, whole: true) == "$0")
     }
 }
+
+struct SavingsCalendarTests {
+    @Test func keepsTheLastDayWhereDaylightSavingStartsAtMidnight() throws {
+        guard case .result(var r) = try EngineAPI.decode(Fixture.data("result")) else { throw CancellationError() }
+        var g = r.groups[0]
+        // Chile moved its clocks from 00:00 to 01:00 on 2026-09-06
+        g.daily = ["2026-09-05", "2026-09-08"].map {
+            Day(date: $0, usd: -1, min: 0, compactions: 0, refCompactions: 0, observed: 0, observedIdle: 0)
+        }
+        r.groups = [g]
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
+        let s = try #require(Panel.savings(r, calendar: cal))
+        #expect(s.days.count == 4)
+        #expect(s.days.map(\.usd) == [1, 0, 0, 1])
+    }
+
+    @Test func aGroupWithoutTheSeriesHidesThePartialSum() throws {
+        guard case .result(var r) = try EngineAPI.decode(Fixture.data("result")) else { throw CancellationError() }
+        r.groups[0].daily = nil  // a harness whose stored result predates the series
+        #expect(Panel.savings(r) == nil)
+    }
+}
