@@ -63,8 +63,7 @@ struct MenuBarLabel: View {
 
     var body: some View {
         let state = model.icon
-        let percent = model.showPercent ? state.fraction.map { "\(Int(($0 * 100).rounded()))%" } : nil
-        Image(nsImage: StatusIcon.image(state, text: percent, dot: model.hasPending))
+        Image(nsImage: StatusIcon.image(state, text: Panel.menuBarText(model.menuBarText, icon: state, savings: model.savings), dot: model.hasPending))
             .accessibilityLabel(StatusIcon.accessibilityLabel(state, pending: model.hasPending))
             .onChange(of: model.reviewRequest) {
                 NSApp.activate(ignoringOtherApps: true)

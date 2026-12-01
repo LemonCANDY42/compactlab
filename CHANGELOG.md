@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **What your settings save, in the menu bar app.** The panel opens with what the compaction thresholds in force save
+  against the harness defaults over the last 7 or 30 days (dollars at list price and minutes, replayed from your
+  logs), a running-total curve, and the threshold and idle compactions per day against what the defaults would have
+  made. Active sessions and the threshold table fold to one line each; the footer is icons. The menu bar can show
+  the savings per day beside the gauge (Settings → General). The engine's `result` gains, per group,
+  `current_vs_default` and a `daily` series (additive to contract 1).
+
 ### Changed
 - **On PyPI.** `uv tool install compactlab`, `pipx install compactlab` and `uvx compactlab demo` work; releases
   upload with trusted publishing (the `Publish` workflow). The menu bar app installs with the signed and notarized

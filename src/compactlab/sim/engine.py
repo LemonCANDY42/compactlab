@@ -333,10 +333,41 @@ def replay(tr: Trace, T: float, c: Ctx, with_penalty: bool = True) -> Run:
 
 
 def run_all(traces: list[Trace], T: float, c: Ctx) -> Run:
+    return sum_runs([replay(tr, T, c) for tr in traces])
+
+
+def sum_runs(runs: list[Run]) -> Run:
     tot = Run()
-    for tr in traces:
-        tot.add(replay(tr, T, c))
+    for r in runs:
+        tot.add(r)
     return tot
+
+
+def _day(ts: float) -> str:
+    return time.strftime("%Y-%m-%d", time.localtime(ts))
+
+
+def daily(ss: list[Session], ref: list[Run], cur: list[Run] | None) -> list[dict[str, Any]]:
+    """Per local date: the compactions the logs show, and what the setting in force (`cur`, else the default itself)
+    changed against the harness default (`ref`) in the replay. A session's replayed difference is spread over its
+    dates by its share of turns on each, so a session that ran over midnight counts on both days."""
+    keys = ("d_cost", "d_time_s", "compactions", "ref_compactions", "observed", "observed_idle")
+    out: dict[str, dict[str, float]] = defaultdict(lambda: dict.fromkeys(keys, 0.0))
+    for s, r, c in zip(ss, ref, cur or ref, strict=True):
+        dates = Counter(_day(t.ts) for t in s.turns if t.ts)
+        n = sum(dates.values())
+        for d, k in dates.items():
+            w, o = k / n, out[d]
+            o["d_cost"] += w * ((c.cost + c.penalty) - (r.cost + r.penalty))
+            o["d_time_s"] += w * (c.time_s - r.time_s)
+            # automatic only, like `observed`: a hand-typed /compact the replay keeps is not the setting's doing
+            o["compactions"] += w * (c.compactions - c.manual_compactions)
+            o["ref_compactions"] += w * (r.compactions - r.manual_compactions)
+        for x in s.compactions:
+            ts = x.ts or (s.turns[x.turn_index].ts if x.turn_index < len(s.turns) else None)
+            if ts and (x.idle or is_threshold(x)):
+                out[_day(ts)]["observed_idle" if x.idle else "observed"] += 1
+    return [{"date": d, **v} for d, v in sorted(out.items())]
 
 
 def _median(xs, default):
@@ -393,6 +424,8 @@ def select_group(g: dict[str, Any], opts: dict[str, Any]) -> None:
     g["profile"] = sel
     g["profiles"] = profs
     g["comparison"] = {name: _comparison(g, p) for name, p in profs.items()}
+    # what the setting in force already does against the harness default, whatever any profile would pick
+    g["current_vs_default"] = compare(cur, d, g["days"], g.get("active_days")) if cur else None
     g["recommendation"] = main["recommendation"]
     g["value_of_time"] = main["value_of_time"]
     g["combined"] = score(g, main["value_of_time"])
@@ -957,14 +990,16 @@ def analyze(
         active_days = min(len({time.strftime("%Y-%m-%d", time.localtime(t)) for t in tss}) or 1, days)
 
         d_thr, d_note = default_threshold(harness, model, window)
-        default = _point(run_all(traces, d_thr, c), d_thr, n_turns)
+        d_runs = [replay(tr, d_thr, c) for tr in traces]
+        default = _point(sum_runs(d_runs), d_thr, n_turns)
         default["note"] = d_note
         default["note_zh"] = default_note_zh(harness, model, window)
         cur_val, cur_desc = (current or {}).get((harness, model), (None, ""))
-        cur = None
+        cur, c_runs = None, None
         if cur_val is not None:
             eff = min(cur_val, cap)
-            cur = _point(run_all(traces, eff, c), eff, n_turns)
+            c_runs = [replay(tr, eff, c) for tr in traces]
+            cur = _point(sum_runs(c_runs), eff, n_turns)
             cur["configured"] = cur_val
             cur["source"] = cur_desc
 
@@ -1018,6 +1053,7 @@ def analyze(
                 "recall": hist_run.recall_sum / max(n_turns, 1),
             },
             "hist": _hist([t.ctx for s in ss for t in s.turns], window),
+            "daily": daily(ss, d_runs, c_runs),
         }
         select_group(g, opt_d)
         g["idle"] = {

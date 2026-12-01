@@ -108,8 +108,8 @@ How to read the output, every setting key it can emit, `verify` in detail and th
 | **Engine API** | `compactlab engine`: versioned JSON on stdout for apps and scripts, no port. | [ENGINE_API.md](docs/ENGINE_API.md) |
 
 <p align="center">
-  <img src="docs/assets/app-panel.png" alt="compactlab menu bar panel: one suggested change, active sessions and the threshold for each model and role (synthetic demo data)" width="380">
-  <img src="docs/assets/app-review.png" alt="compactlab review window: default to 500k for opus-5.5, its saving per day, the data behind it and the setting it writes, with Apply (synthetic demo data)" width="440">
+  <img src="docs/assets/app-panel.png" alt="compactlab menu bar panel: a suggested change, what the settings save against the defaults with a running total, and the compactions per day against the defaults (synthetic demo data)" width="380">
+  <img src="docs/assets/app-review.png" alt="compactlab review window: 850k to 500k for opus-5.5, its saving per day, the data behind it and the setting it writes, with Apply (synthetic demo data)" width="440">
 </p>
 
 The menu bar app (macOS 14+) is signed and notarized; the Homebrew cask installs this CLI with it:

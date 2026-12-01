@@ -1,8 +1,9 @@
 # compactlab menu bar app
 
 A macOS menu bar app for compactlab, in English and Simplified Chinese ([design notes](../docs/MENUBAR_APP.zh-CN.md), in Chinese).
-It shows how close each active Claude Code and Codex session is to auto-compaction, whether its prompt cache is still
-warm, and the last calibration's threshold for every model; recalibrates once a day in the background; and lets you
+It shows what your compaction settings save against the defaults, the compactions your logs show, how close each
+active Claude Code and Codex session is to auto-compaction, whether its prompt cache is still warm, and the last
+calibration's threshold for every model; recalibrates once a day in the background; and lets you
 review a suggested change, apply it, check it against your logs later, and undo it.
 
 It is a thin client: every number comes from the `compactlab` command-line tool through `compactlab engine`
@@ -10,8 +11,8 @@ It is a thin client: every number comes from the `compactlab` command-line tool 
 (backup, manifest, undo). The app parses no logs and uses no network.
 
 <p align="center">
-  <img src="../docs/assets/app-panel.png" alt="The menu bar panel: one suggested change, active sessions and the threshold for each model and role (synthetic demo data)" width="380">
-  <img src="../docs/assets/app-review.png" alt="The review window: default to 500k for opus-5.5, its saving per day, the data behind it and the setting it writes, with Apply (synthetic demo data)" width="440">
+  <img src="../docs/assets/app-panel.png" alt="The menu bar panel: a suggested change, what the settings save against the defaults with the running total, the compactions per day against the defaults, and the folded sessions and thresholds (synthetic demo data)" width="380">
+  <img src="../docs/assets/app-review.png" alt="The review window: 850k to 500k for opus-5.5, its saving per day, the data behind it and the setting it writes, with Apply (synthetic demo data)" width="440">
 </p>
 
 <sub>Synthetic demo data. Chinese: [panel](../docs/assets/app-panel.zh-CN.png), [review](../docs/assets/app-review.zh-CN.png).
@@ -28,9 +29,10 @@ Regenerate with `scripts/screenshots.sh`.</sub>
 
 | Part | How |
 | --- | --- |
-| Menu bar icon | A half-circle gauge filled to the fullest session active in the last hour (share of its threshold); amber at 85%; grey with no recent session; `!` when the engine is missing or the session watcher stopped. Optionally the percentage beside it. |
-| Active sessions | One resident `compactlab engine watch` (about 30 MB). FSEvents on the log directories (2 s coalescing) sends it `refresh`; nothing polls. Subagents are counted under their main session. A cold cache shows what the next send rewrites and a button that copies `/compact`. |
-| Thresholds | `compactlab engine result`, one row per model and role (Codex: its one key), plus Claude Code's idle compaction. The profile menu re-selects without a replay. |
+| Menu bar icon | A half-circle gauge filled to the fullest session active in the last hour (share of its threshold); amber at 85%; grey with no recent session; `!` when the engine is missing or the session watcher stopped. Beside it, by choice: nothing, that percentage, or what your settings save per day. |
+| Savings | From the last calibration (`engine result`, groups' `current_vs_default` and `daily`): what the thresholds in force save against the harness defaults over the last 7 or 30 days, in dollars at list price and in minutes, with the running total as a curve and each day as a bar. Below it, the threshold and idle compactions the logs show per day, and as a dashed line what the defaults would have made. On the defaults only the compactions show. |
+| Active sessions | Folded to one line (how many, and the fullest) until opened. One resident `compactlab engine watch` (about 30 MB). FSEvents on the log directories (2 s coalescing) sends it `refresh`; nothing polls. Subagents are counted under their main session. A cold cache shows what the next send rewrites and a button that copies `/compact`. |
+| Thresholds | Folded until opened. `compactlab engine result`, one row per model and role (Codex: its one key), plus Claude Code's idle compaction. The profile menu re-selects without a replay. |
 | Calibration | `compactlab engine calibrate` as a child process that exits when done: when the service schedule says it is due (daily; after a failure, 5 minutes doubling), on wake for a missed one, or from the button. Put off in Low Power Mode or on battery below 20%. It shares one lock with the CLI and `compactlab schedule`: while another holds it, nothing runs and the panel says so. Times out after 10 minutes; can be cancelled. |
 | Report | `compactlab report --result …` into `~/.compactlab/app/report.html`, opened in the default browser. |
 | Suggested changes | `compactlab engine plan` after each calibration: the panel's first row says how many and what they save, and Review… opens a window with each change (old → new, $ and minutes per day against the setting in force, days and sessions of data, the key and file), the exact edit, and Apply (one change or all). Apply runs `engine apply --expect-plan <hash>`: the engine plans again under its lock and writes nothing if the plan moved. "Remind me in a week" mutes the suggestion. |
@@ -38,7 +40,7 @@ Regenerate with `scripts/screenshots.sh`.</sub>
 | Verification | `engine verify` for the newest change once it is a day old, at most daily, until the verdict is final: as predicted, saved less or more, no effect, too early. |
 | Notifications | Each posted once: a suggestion the last two calibrations agree on (at least 2% or 2 minutes a day), with Review; a setting auto-apply wrote, with Undo; a setting compactlab wrote that someone else changed; a verification result; three failed calibrations in a row. A dot on the menu bar icon while a suggestion waits (a changed setting stays visible in the panel instead). Each kind can be turned off. |
 | Auto-apply | Off by default. On: the engine's consent for Claude Code (`engine consent set`), and each calibration runs with `--auto-apply`: at least 7 days and 500 turns of data, at most 100k per step, at most weekly, never over a value someone else set. Codex is only changed when you click Apply. |
-| Settings | General: open at login (`SMAppService`), percentage in the menu bar, project names (shown only in the panel). Changes: auto-apply, notifications. Engine: path, restart, copy diagnostics (no session content or project names). |
+| Settings | General: open at login (`SMAppService`), what shows beside the menu bar icon (nothing, the fullest session's percentage, or the savings per day), project names (shown only in the panel). Changes: auto-apply, notifications. Engine: path, restart, copy diagnostics (no session content or project names). |
 
 If the watcher exits it is restarted; three exits within a minute stop it with a message and a Restart button.
 An engine that speaks another contract version is shown read-only with a note: nothing is calibrated or changed. An

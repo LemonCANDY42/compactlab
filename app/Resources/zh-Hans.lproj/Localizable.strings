@@ -29,7 +29,6 @@
 "Profile" = "方案";
 "Calibrated (%@)" = "校准时的方案（%@）";
 "Which profile the threshold table shows" = "阈值表按哪个方案显示";
-"Last calibration" = "上次校准";
 "cost" = "省钱";
 "balanced" = "均衡";
 "time" = "省时";
@@ -44,7 +43,6 @@
 
 /* Active sessions */
 "Active sessions" = "活跃会话";
-"last %@ h" = "近 %@ 小时";
 "Not watching." = "没有在监视。";
 "Reading…" = "正在读取…";
 "No sessions in the last %@ hours." = "近 %@ 小时没有会话。";
@@ -170,7 +168,6 @@
 "General" = "通用";
 "Engine" = "引擎";
 "Open at login" = "登录时打开";
-"Show the fullest session's percentage in the menu bar" = "在菜单栏显示最满会话的百分比";
 "Show project names" = "显示项目名";
 "Project names (the last part of each session's folder) are shown only in this panel and never written to a file." = "项目名（会话所在文件夹的最后一段）只在本面板显示，不会写进任何文件。";
 "Could not change the login item: %@" = "无法修改登录项：%@";
@@ -206,3 +203,37 @@
 "%@ d" = "%@ 天";
 "just now" = "刚刚";
 "%@ ago" = "%@前";
+
+/* Savings against the defaults and the compaction record (panel top), menu bar text */
+"1 active session" = "1 个活跃会话";
+"%@ active sessions" = "%@ 个活跃会话";
+"%@ · fullest %@ %@" = "%@ · 最满的是 %@（%@）";
+"Calibrated %@" = "%@校准";
+"expanded" = "已展开";
+"collapsed" = "已收起";
+"Your settings, against the defaults" = "与默认阈值相比";
+"You are on the default thresholds" = "你在用默认阈值";
+"Span" = "时间范围";
+"%@ days" = "%@ 天";
+"%@ saved" = "省了 %@";
+"%@ more" = "多花了 %@";
+"%@ less waiting" = "少等 %@";
+"%@ more waiting" = "多等 %@";
+"%@/day, %@ min/day · replayed from your logs at list price" = "折合每天 %@、%@ 分钟 · 按 list price 回放你的日志估算";
+"%@: %@, %@ in all" = "%@：当天 %@，累计 %@";
+"Money saved against the defaults, day by day and in all" = "与默认阈值相比省下的钱，按天和累计";
+"in all, left axis" = "累计（左轴）";
+"that day, right axis" = "当天（右轴）";
+"Compactions" = "压缩次数";
+"%@ days, %@ compactions · about %@ with the defaults" = "%@ 天压缩 %@ 次 · 默认阈值下约 %@ 次";
+"threshold compactions" = "到阈值压缩";
+"idle compactions" = "空闲压缩";
+"Compactions per day, at the threshold and idle, and with the default thresholds" = "每天的压缩次数：到阈值压缩、空闲压缩，以及默认阈值下的次数";
+"with the defaults" = "默认阈值下";
+"More compactions than the defaults, but each comes at a smaller context and cache, so the total is cheaper." = "压缩次数比默认阈值多，但每次压缩时上下文更小、缓存更便宜，总体反而更省钱。";
+"Beside the menu bar icon" = "菜单栏图标旁显示";
+"Nothing" = "不显示";
+"The fullest session's percentage" = "最满会话的百分比";
+"Savings per day against the defaults" = "与默认阈值相比每天省下的钱";
+"−%@/day" = "每天省 %@";
+"+%@/day" = "每天多花 %@";

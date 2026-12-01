@@ -207,6 +207,19 @@ public struct Impact: Decodable, Sendable, Equatable {
     public var usdPerDay: Double?
     public var minPerDay: Double?
     public var compactionsPerDay: Double?
+    public var refCompactionsPerDay: Double?
+}
+
+/// One local date of a group: what the setting in force changed against the default there (negative is cheaper or
+/// faster), the compactions the replay makes with each, and the threshold and idle compactions the logs show.
+public struct Day: Decodable, Sendable, Equatable {
+    public var date: String
+    public var usd: Double
+    public var min: Double
+    public var compactions: Double
+    public var refCompactions: Double
+    public var observed: Int
+    public var observedIdle: Int
 }
 
 public struct ProfilePick: Decodable, Sendable, Equatable {
@@ -233,6 +246,9 @@ public struct Group: Decodable, Sendable, Equatable, Identifiable {
     public var noActionNeeded: Bool
     public var supersededBy: String?
     public var profiles: [String: ProfilePick]
+    /// The setting in force against the harness default; nil while the default is in force or from an older engine.
+    public var currentVsDefault: Impact?
+    public var daily: [Day]?
 
     public var id: String { "\(harness)/\(model)/\(role)" }
     public var pick: ProfilePick? { profiles[selected] }
