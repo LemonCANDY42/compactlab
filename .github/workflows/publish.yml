@@ -27,7 +27,7 @@ jobs:
           if unzip -p dist/*.whl '*/METADATA' | grep -nP '(\]\(|src=")(?!https?://|#|mailto:)'; then
             echo "::error::relative link in the PyPI description"; exit 1
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
